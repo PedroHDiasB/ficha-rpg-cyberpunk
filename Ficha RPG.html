@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Ficha de RPG</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #222;
+            color: #fff;
+            padding: 20px;
+        }
+        .container {
+            background: #333;
+            padding: 20px;
+            border-radius: 10px;
+            width: 350px;
+        }
+        .atributo {
+            display: flex;
+            justify-content: space-between;
+            margin: 5px 0;
+            align-items: center;
+        }
+        button {
+            width: 25px;
+            height: 25px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .campo {
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Ficha de Personagem</h2>
+
+    <div class="campo">
+        <label>Nome:</label><br>
+        <input id="nome" type="text" style="width: 100%;">
+    </div>
+
+    <div class="campo">
+        <label>Classe:</label><br>
+        <select id="classe" onchange="aplicarBonusClasse()">
+            <option value="">Selecione...</option>
+            <option value="Hacker">Hacker (+1 INT)</option>
+            <option value="Mercenario">Mercenário (+1 FOR)</option>
+            <option value="Infiltrador">Infiltrador (+1 AGI)</option>
+            <option value="Tanker">Tanker (+1 VIG)</option>
+        </select>
+    </div>
+
+    <h3>Atributos</h3>
+    <p>Pontos livres: <span id="pontosLivres">10</span></p>
+
+    <div id="listaAtributos"></div>
+
+    <h3>PV</h3>
+    <p>Total: <span id="pvTotal">20</span></p>
+    <p>Atual: 
+        <button onclick="alterarPV(-1)">–</button>
+        <span id="pvAtual">20</span>
+        <button onclick="alterarPV(1)">+</button>
+    </p>
+
+    <h3>Inventário</h3>
+    <p>Limite: <span id="limiteInv">5</span> itens</p>
+    <textarea id="inventario" rows="4" style="width:100%;"></textarea>
+
+    <h3>Sucata</h3>
+    <p>
+        <button onclick="alterarSucata(-1)">–</button>
+        <span id="sucata">0</span>
+        <button onclick="alterarSucata(1)">+</button>
+    </p>
+</div>
+
+<script>
+let pontosLivres = 10;
+
+let atributos = {
+    FOR: 0,
+    AGI: 0,
+    INT: 0,
+    PRE: 0,
+    VIG: 0
+};
+
+let bonusAplicado = {
+    FOR: 0,
+    AGI: 0,
+    INT: 0,
+    PRE: 0,
+    VIG: 0
+};
+
+function renderAtributos() {
+    const base = document.getElementById("listaAtributos");
+    base.innerHTML = "";
+
+    Object.keys(atributos).forEach(atr => {
+        let div = document.createElement("div");
+        div.className = "atributo";
+
+        div.innerHTML = `
+            <span>${atr}: ${atributos[atr] + bonusAplicado[atr]}</span>
+            <div>
+                <button onclick="alterarAtributo('${atr}', -1)">–</button>
+                <button onclick="alterarAtributo('${atr}', 1)">+</button>
+            </div>
+        `;
+        base.appendChild(div);
+    });
+
+    atualizarPV();
+    atualizarInventario();
+}
+
+function alterarAtributo(atributo, delta) {
+    if (delta === 1 && pontosLivres === 0) return;
+    if (delta === -1 && atributos[atributo] === 0) return;
+
+    atributos[atributo] += delta;
+    pontosLivres -= delta;
+
+    document.getElementById("pontosLivres").innerText = pontosLivres;
+    renderAtributos();
+}
+
+function aplicarBonusClasse() {
+    Object.keys(bonusAplicado).forEach(a => bonusAplicado[a] = 0);
+
+    const classe = document.getElementById("classe").value;
+
+    if (classe === "Hacker") bonusAplicado.INT = 1;
+    if (classe === "Mercenario") bonusAplicado.FOR = 1;
+    if (classe === "Infiltrador") bonusAplicado.AGI = 1;
+    if (classe === "Tanker") bonusAplicado.VIG = 1;
+
+    renderAtributos();
+}
+
+function atualizarPV() {
+    const pvTotal = 20 + (atributos.VIG + bonusAplicado.VIG) * 5;
+    document.getElementById("pvTotal").innerText = pvTotal;
+
+    let atual = parseInt(document.getElementById("pvAtual").innerText);
+    if (atual > pvTotal) atual = pvTotal;
+    document.getElementById("pvAtual").innerText = atual;
+}
+
+function alterarPV(delta) {
+    let atual = parseInt(document.getElementById("pvAtual").innerText);
+    const total = parseInt(document.getElementById("pvTotal").innerText);
+
+    atual += delta;
+    if (atual < 0) atual = 0;
+    if (atual > total) atual = total;
+
+    document.getElementById("pvAtual").innerText = atual;
+}
+
+function atualizarInventario() {
+    let limite = 5 + Math.floor((atributos.FOR + bonusAplicado.FOR) / 2);
+    document.getElementById("limiteInv").innerText = limite;
+}
+
+function alterarSucata(delta) {
+    let atual = parseInt(document.getElementById("sucata").innerText);
+    atual += delta;
+    if (atual < 0) atual = 0;
+    document.getElementById("sucata").innerText = atual;
+}
+
+renderAtributos();
+</script>
+
+</body>
+</html>
